@@ -1,0 +1,80 @@
+// HostelSplit — © 2026 P Om Shiva. All rights reserved.
+import { useEffect, useState } from 'react';
+import { Cover } from './components/Cover.tsx';
+import { ExpensesView } from './components/ExpensesView.tsx';
+import { StartView } from './components/StartView.tsx';
+import { load, save, type Saved } from './lib/store.ts';
+import type { Group } from './lib/types.ts';
+
+type View = 'expenses';
+
+const TABS: { id: View; label: string }[] = [{ id: 'expenses', label: 'Expenses' }];
+
+export function App() {
+  const [data, setData] = useState<Saved>(load);
+  const [view, setView] = useState<View>('expenses');
+  const [toast, setToast] = useState('');
+
+  // Effects must return nothing or a clean-up function. Use { } bodies: in new Chrome,
+  // window.scrollTo() returns a Promise, and returning it from an effect crashes React.
+  useEffect(() => {
+    save(data);
+  }, [data]);
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(''), 2600);
+    return () => clearTimeout(timer);
+  }, [toast]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [view, data.activeId]);
+
+  const group = data.groups.find((g) => g.id === data.activeId) ?? null;
+
+  const updateGroup = (change: (g: Group) => Group) =>
+    setData((d) => ({ ...d, groups: d.groups.map((g) => (g.id === d.activeId ? change(g) : g)) }));
+
+  const addGroup = (g: Group) => {
+    setData((d) => ({ groups: [...d.groups.filter((o) => o.id !== g.id), g], activeId: g.id }));
+    setView('expenses');
+  };
+
+  const deleteGroup = (g: Group) => {
+    if (!window.confirm(`Delete "${g.name}" and all its expenses from this phone?`)) return;
+    setData((d) => ({ groups: d.groups.filter((o) => o.id !== g.id), activeId: null }));
+    setToast(`Deleted ${g.name}`);
+  };
+
+  return (
+    <div className="app">
+      <Cover group={group} onAllGroups={() => setData((d) => ({ ...d, activeId: null }))} />
+      <main className="page">
+        {group ? (
+          view === 'expenses' && <ExpensesView group={group} onChange={updateGroup} notify={setToast} />
+        ) : (
+          <StartView
+            groups={data.groups}
+            onOpen={(id) => {
+              setData((d) => ({ ...d, activeId: id }));
+              setView('expenses');
+            }}
+            onCreate={addGroup}
+            onDelete={deleteGroup}
+          />
+        )}
+      </main>
+      {group && (
+        <nav className="tabs" aria-label="Sections">
+          {TABS.map((t) => (
+            <button key={t.id} type="button" className="tab" aria-current={view === t.id ? 'page' : undefined} onClick={() => setView(t.id)}>
+              {t.label}
+            </button>
+          ))}
+        </nav>
+      )}
+      <div className="toast" role="status" aria-live="polite">
+        {toast}
+      </div>
+    </div>
+  );
+}
