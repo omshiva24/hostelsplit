@@ -1,0 +1,19 @@
+{
+  "name": "HostelSplit",
+  "short_name": "HostelSplit",
+  "description": "Split hostel trip and mess expenses with friends and settle up with UPI. Made by P Om Shiva.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f9fd",
+  "theme_color": "#a3172b",
+  "lang": "en-IN",
+  "categories": ["finance", "utilities", "education"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

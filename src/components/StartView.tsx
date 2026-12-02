@@ -2,6 +2,7 @@
 import { useState, type FormEvent } from 'react';
 import { formatRupees } from '../lib/money.ts';
 import { sampleGroup } from '../lib/sample.ts';
+import { useInstall } from '../pwa.ts';
 import { newId, today } from '../lib/store.ts';
 import { count } from '../lib/text.ts';
 import type { Group } from '../lib/types.ts';
@@ -17,6 +18,7 @@ type Props = {
 export function StartView({ groups, onOpen, onCreate, onDelete }: Props) {
   const [name, setName] = useState('');
   const [error, setError] = useState('');
+  const install = useInstall();
 
   function create(ev: FormEvent) {
     ev.preventDefault();
@@ -76,6 +78,16 @@ export function StartView({ groups, onOpen, onCreate, onDelete }: Props) {
           </button>
         )}
       </section>
+
+      {install && (
+        <section className="section">
+          <h2>Keep it on your phone</h2>
+          <p className="section-note">Install HostelSplit to open it from your home screen, even with no internet.</p>
+          <button type="button" className="btn" onClick={install}>
+            Install app
+          </button>
+        </section>
+      )}
     </>
   );
 }
