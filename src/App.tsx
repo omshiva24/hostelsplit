@@ -1,14 +1,20 @@
 // HostelSplit — © 2026 P Om Shiva. All rights reserved.
 import { useEffect, useState } from 'react';
+import { BalancesView } from './components/BalancesView.tsx';
 import { Cover } from './components/Cover.tsx';
 import { ExpensesView } from './components/ExpensesView.tsx';
+import { SettleView } from './components/SettleView.tsx';
 import { StartView } from './components/StartView.tsx';
 import { load, save, type Saved } from './lib/store.ts';
 import type { Group } from './lib/types.ts';
 
-type View = 'expenses';
+type View = 'expenses' | 'balances' | 'settle';
 
-const TABS: { id: View; label: string }[] = [{ id: 'expenses', label: 'Expenses' }];
+const TABS: { id: View; label: string }[] = [
+  { id: 'expenses', label: 'Expenses' },
+  { id: 'balances', label: 'Balances' },
+  { id: 'settle', label: 'Settle up' },
+];
 
 export function App() {
   const [data, setData] = useState<Saved>(load);
@@ -50,7 +56,11 @@ export function App() {
       <Cover group={group} onAllGroups={() => setData((d) => ({ ...d, activeId: null }))} />
       <main className="page">
         {group ? (
-          view === 'expenses' && <ExpensesView group={group} onChange={updateGroup} notify={setToast} />
+          <>
+            {view === 'expenses' && <ExpensesView group={group} onChange={updateGroup} notify={setToast} />}
+            {view === 'balances' && <BalancesView group={group} />}
+            {view === 'settle' && <SettleView group={group} notify={setToast} />}
+          </>
         ) : (
           <StartView
             groups={data.groups}
