@@ -5,7 +5,9 @@ import { Cover } from './components/Cover.tsx';
 import { ExpensesView } from './components/ExpensesView.tsx';
 import { SettleView } from './components/SettleView.tsx';
 import { StartView } from './components/StartView.tsx';
+import { groupFromHash } from './lib/share.ts';
 import { load, save, type Saved } from './lib/store.ts';
+import { count } from './lib/text.ts';
 import type { Group } from './lib/types.ts';
 
 type View = 'expenses' | 'balances' | 'settle';
@@ -20,6 +22,7 @@ export function App() {
   const [data, setData] = useState<Saved>(load);
   const [view, setView] = useState<View>('expenses');
   const [toast, setToast] = useState('');
+  const [incoming, setIncoming] = useState<Group | null>(null);
 
   // Effects must return nothing or a clean-up function. Use { } bodies: in new Chrome,
   // window.scrollTo() returns a Promise, and returning it from an effect crashes React.
@@ -34,6 +37,20 @@ export function App() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [view, data.activeId]);
+
+  // A shared link looks like https://.../#g=<group>. Read it, then clean the address bar.
+  useEffect(() => {
+    const read = () => {
+      if (!window.location.hash) return;
+      const shared = groupFromHash(window.location.hash);
+      history.replaceState(null, '', window.location.pathname);
+      if (shared) setIncoming(shared);
+      else setToast('That shared link is broken or incomplete. Ask your friend to send it again.');
+    };
+    read();
+    window.addEventListener('hashchange', read);
+    return () => window.removeEventListener('hashchange', read);
+  }, []);
 
   const group = data.groups.find((g) => g.id === data.activeId) ?? null;
 
@@ -55,6 +72,31 @@ export function App() {
     <div className="app">
       <Cover group={group} onAllGroups={() => setData((d) => ({ ...d, activeId: null }))} />
       <main className="page">
+        {incoming && (
+          <div className="banner" role="region" aria-label="Shared group">
+            <p>
+              A friend shared <b>{incoming.name}</b> with you: {count(incoming.members.length, 'friend')},{' '}
+              {count(incoming.expenses.length, 'expense')}.
+            </p>
+            <div className="btn-row">
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  const exists = data.groups.some((g) => g.id === incoming.id);
+                  addGroup(incoming);
+                  setIncoming(null);
+                  setToast(exists ? `Updated ${incoming.name}` : `Saved ${incoming.name}`);
+                }}
+              >
+                {data.groups.some((g) => g.id === incoming.id) ? 'Update my copy' : 'Save to my groups'}
+              </button>
+              <button type="button" className="btn btn-quiet" onClick={() => setIncoming(null)}>
+                Not now
+              </button>
+            </div>
+          </div>
+        )}
         {group ? (
           <>
             {view === 'expenses' && <ExpensesView group={group} onChange={updateGroup} notify={setToast} />}

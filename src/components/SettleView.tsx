@@ -1,6 +1,7 @@
 // HostelSplit — © 2026 P Om Shiva. All rights reserved.
 import { formatRupees } from '../lib/money.ts';
 import { balances, settleUp } from '../lib/settle.ts';
+import { shareLink, whatsappSummary } from '../lib/share.ts';
 import { count } from '../lib/text.ts';
 import type { Group } from '../lib/types.ts';
 import { upiPayLink } from '../lib/upi.ts';
@@ -13,6 +14,8 @@ export function SettleView({ group, notify }: Props) {
     group.members.map((m) => m.id),
   );
   const member = (id: string) => group.members.find((m) => m.id === id)!;
+  const link = shareLink(window.location.origin, group);
+  const summary = whatsappSummary(group, payments, link);
 
   async function copy(text: string, done: string) {
     try {
@@ -39,7 +42,7 @@ export function SettleView({ group, notify }: Props) {
             {payments.map((p) => {
               const from = member(p.from);
               const to = member(p.to);
-              const link = to.upi ? upiPayLink({ upi: to.upi, name: to.name, amount: p.amount, note: `HostelSplit: ${group.name}` }) : null;
+              const payLink = to.upi ? upiPayLink({ upi: to.upi, name: to.name, amount: p.amount, note: `HostelSplit: ${group.name}` }) : null;
               return (
                 <li className="pay" key={`${p.from}-${p.to}`}>
                   <p className="pay-line">
@@ -48,9 +51,9 @@ export function SettleView({ group, notify }: Props) {
                     </span>
                     <span className="pay-amt">{formatRupees(p.amount)}</span>
                   </p>
-                  {link ? (
+                  {payLink ? (
                     <div className="btn-row">
-                      <a className="btn btn-primary" href={link}>
+                      <a className="btn btn-primary" href={payLink}>
                         Pay {formatRupees(p.amount)} with UPI
                       </a>
                       <button type="button" className="btn" onClick={() => copy(to.upi, `Copied ${to.name}'s UPI ID`)}>
@@ -69,6 +72,23 @@ export function SettleView({ group, notify }: Props) {
             happens, copy the UPI ID and pay it directly.
           </p>
         </>
+      )}
+      {group.expenses.length > 0 && (
+        <div className="section share">
+          <h2>Share with the group</h2>
+          <p className="section-note">The link carries the whole group, so friends see the same expenses. Nothing is uploaded anywhere.</p>
+          <div className="btn-row">
+            <a className="btn btn-primary" href={`https://wa.me/?text=${encodeURIComponent(summary)}`} target="_blank" rel="noopener noreferrer">
+              Send on WhatsApp
+            </a>
+            <button type="button" className="btn" onClick={() => copy(link, 'Copied group link')}>
+              Copy group link
+            </button>
+            <button type="button" className="btn btn-quiet" onClick={() => copy(summary, 'Copied summary')}>
+              Copy summary text
+            </button>
+          </div>
+        </div>
       )}
     </section>
   );
