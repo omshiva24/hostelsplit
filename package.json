@@ -2,13 +2,28 @@
   "name": "hostelsplit",
   "private": true,
   "version": "1.0.0",
-  "license": "SEE LICENSE IN LICENSE",
+  "description": "Split hostel trip and mess expenses with friends and settle up with UPI.",
   "author": "P Om Shiva",
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "preview": "vite preview",
-    "test": "vitest run"
+    "dev": "node build.mjs --dev",
+    "build": "node build.mjs",
+    "test": "node --test \"src/lib/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^6.0.3"
   }
 }
