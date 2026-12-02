@@ -1,0 +1,27 @@
+HostelSplit
+Copyright (c) 2026 P Om Shiva. All rights reserved.
+
+This repository is public so that people can read how the app was built
+(it was made live in a TechVibe24 YouTube video). It is NOT open source.
+
+You may:
+  - read the source code, and
+  - use the live app for your own personal, non-commercial purposes.
+
+Without prior written permission from P Om Shiva, you may NOT:
+  - copy, reproduce or redistribute this code, design or content, in whole or in part;
+  - modify it or create derivative works from it;
+  - host, publish, sell, sublicense or submit it, or any copy of it, as your own work,
+    including for college projects, hackathons, competitions or app stores.
+
+Viewing and forking on GitHub are allowed only to the extent that GitHub's Terms of
+Service require for public repositories; a fork gives no other rights.
+
+To ask for permission, contact P Om Shiva through GitHub: https://github.com/omshiva24
+
+Third-party components (React, the Kalam font and others) remain under their own
+licences; see THIRD_PARTY_NOTICES.md.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
+IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY
+ARISING FROM THE USE OF THE SOFTWARE.

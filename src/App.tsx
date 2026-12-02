@@ -1,5 +1,6 @@
 // HostelSplit — © 2026 P Om Shiva. All rights reserved.
 import { useEffect, useState } from 'react';
+import { AboutView } from './components/AboutView.tsx';
 import { BalancesView } from './components/BalancesView.tsx';
 import { Cover } from './components/Cover.tsx';
 import { ExpensesView } from './components/ExpensesView.tsx';
@@ -10,12 +11,17 @@ import { load, save, type Saved } from './lib/store.ts';
 import { count } from './lib/text.ts';
 import type { Group } from './lib/types.ts';
 
-type View = 'expenses' | 'balances' | 'settle';
+type View = 'expenses' | 'balances' | 'settle' | 'about';
 
-const TABS: { id: View; label: string }[] = [
+const GROUP_TABS: { id: View; label: string }[] = [
   { id: 'expenses', label: 'Expenses' },
   { id: 'balances', label: 'Balances' },
   { id: 'settle', label: 'Settle up' },
+  { id: 'about', label: 'About' },
+];
+const START_TABS: { id: View; label: string }[] = [
+  { id: 'expenses', label: 'Groups' },
+  { id: 'about', label: 'About' },
 ];
 
 export function App() {
@@ -70,7 +76,13 @@ export function App() {
 
   return (
     <div className="app">
-      <Cover group={group} onAllGroups={() => setData((d) => ({ ...d, activeId: null }))} />
+      <Cover
+        group={group}
+        onAllGroups={() => {
+          setData((d) => ({ ...d, activeId: null }));
+          setView('expenses');
+        }}
+      />
       <main className="page">
         {incoming && (
           <div className="banner" role="region" aria-label="Shared group">
@@ -97,7 +109,9 @@ export function App() {
             </div>
           </div>
         )}
-        {group ? (
+        {view === 'about' ? (
+          <AboutView />
+        ) : group ? (
           <>
             {view === 'expenses' && <ExpensesView group={group} onChange={updateGroup} notify={setToast} />}
             {view === 'balances' && <BalancesView group={group} />}
@@ -115,15 +129,13 @@ export function App() {
           />
         )}
       </main>
-      {group && (
-        <nav className="tabs" aria-label="Sections">
-          {TABS.map((t) => (
-            <button key={t.id} type="button" className="tab" aria-current={view === t.id ? 'page' : undefined} onClick={() => setView(t.id)}>
-              {t.label}
-            </button>
-          ))}
-        </nav>
-      )}
+      <nav className="tabs" aria-label="Sections">
+        {(group ? GROUP_TABS : START_TABS).map((t) => (
+          <button key={t.id} type="button" className="tab" aria-current={view === t.id ? 'page' : undefined} onClick={() => setView(t.id)}>
+            {t.label}
+          </button>
+        ))}
+      </nav>
       <div className="toast" role="status" aria-live="polite">
         {toast}
       </div>
