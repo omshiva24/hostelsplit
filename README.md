@@ -2,7 +2,7 @@
 
 Split hostel trip and mess expenses with friends, then settle up with a short list of UPI payments.
 
-**Live app:** __LIVE_URL__
+**Live app:** https://hostelsplit-phi.vercel.app
 **Made by:** P Om Shiva, M.Tech CSE (2nd year), Pondicherry University
 **Built live in:** the TechVibe24 vibe coding one-shot video on YouTube (https://www.youtube.com/@TECHVIBE24)
 
